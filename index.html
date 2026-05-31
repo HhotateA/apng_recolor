@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="APNG / GIF / WebP画像のRGBを透明度を維持したまま色変換する静的Webアプリです。" />
+  <title>Animated Image Tint Converter</title>
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <p class="eyebrow">Client-side image converter</p>
+      <h1>Animated Image Tint Converter</h1>
+      <p>
+        APNG / GIF / WebP をブラウザ上で読み込み、透明度を維持したまま
+        RGB に指定した係数を掛けて変換します。
+      </p>
+    </header>
+
+    <section class="panel controls" aria-label="変換設定">
+      <div class="grid">
+        <div class="field">
+          <label for="fileInput">画像ファイル</label>
+          <input id="fileInput" type="file" accept="image/png,image/apng,image/gif,image/webp" />
+          <p class="hint">
+            APNG と GIF は複数フレーム対応です。WebP は静止画像として読み込みます。
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="outputFormat">出力形式</label>
+          <select id="outputFormat">
+            <option value="apng">APNG (.png)</option>
+            <option value="gif">GIF (.gif)</option>
+            <option value="webp">WebP (.webp / 単一フレームのみ)</option>
+          </select>
+          <p class="hint">
+            複数フレームの WebP 出力はブラウザ標準APIだけでは生成できないため非対応です。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="tintColor">色から係数を指定</label>
+          <input id="tintColor" type="color" value="#b37f19" />
+          <p class="hint">
+            選択色の RGB 値を 0.0 - 1.0 の係数に変換します。
+          </p>
+        </div>
+
+        <fieldset class="field coefficient-set">
+          <legend>RGB係数</legend>
+
+          <div class="coefficient-row">
+            <label for="redRange">R</label>
+            <input id="redRange" type="range" min="0" max="2" step="0.01" value="0.70" />
+            <input id="redValue" type="number" min="0" max="2" step="0.01" value="0.70" />
+          </div>
+
+          <div class="coefficient-row">
+            <label for="greenRange">G</label>
+            <input id="greenRange" type="range" min="0" max="2" step="0.01" value="0.50" />
+            <input id="greenValue" type="number" min="0" max="2" step="0.01" value="0.50" />
+          </div>
+
+          <div class="coefficient-row">
+            <label for="blueRange">B</label>
+            <input id="blueRange" type="range" min="0" max="2" step="0.01" value="0.10" />
+            <input id="blueValue" type="number" min="0" max="2" step="0.01" value="0.10" />
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="actions">
+        <button id="convertButton" type="button" disabled>変換</button>
+        <a id="downloadLink" class="download-link" hidden>ダウンロード</a>
+      </div>
+
+      <output id="status" class="status" aria-live="polite">ファイルを選択してください。</output>
+    </section>
+
+    <section class="preview-grid" aria-label="プレビュー">
+      <article class="panel">
+        <h2>Original</h2>
+        <div class="checkerboard">
+          <img id="originalPreview" alt="元画像のプレビュー" />
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>Tinted preview</h2>
+        <div class="checkerboard">
+          <canvas id="tintedPreview" aria-label="変換後の先頭フレームプレビュー"></canvas>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+  <script>
+    var UZIP = window.UZIP = {
+      inflate: function(data) {
+        return pako.inflate(data);
+      },
+      deflate: function(data, options) {
+        return pako.deflate(data, options);
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/upng-js@2.1.0/UPNG.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gifuct-js@2.1.2/dist/gifuct.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>
